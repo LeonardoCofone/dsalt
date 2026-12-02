@@ -86,7 +86,9 @@ def _compute_landmark_indices(
 ) -> torch.Tensor:
     """Hard top-k landmark indices per (head, sequence), excluding in-window tokens.
 
-    Scores every token with the hybrid score, standardized over the whole sequence,
+    Scores every token with the hybrid score, standardized over all the tokens in ``x``
+    (with packed sequences, over the whole packed batch, so the landmarks of one sequence
+    also depend on the others; pass one sequence at a time for per-sequence statistics),
     and returns the top-``k_lmk`` indices ``[H, num_seqs, k_lmk]`` (``-1`` where fewer
     candidates exist) and the signals ``z_x`` / ``z_v``. The selection is detached.
 

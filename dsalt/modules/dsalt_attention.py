@@ -153,7 +153,8 @@ class DSALTAttention(nn.Module):
     score with per-head balance ``alpha_w``.
 
     Landmarks are selected once per sequence and head: the score is standardized over
-    the whole sequence and the top-k is taken over all positions. A query never attends
+    all the tokens passed in (with packed sequences, the whole packed batch) and the
+    top-k is taken over all positions of each sequence. A query never attends
     to a later token, but which earlier tokens are landmarks depends on later tokens, so
     the selection is not causal in the strict sense.
 

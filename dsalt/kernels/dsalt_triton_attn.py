@@ -262,6 +262,13 @@ class DSALTAttentionFunction(torch.autograd.Function):
         scale      = 1.0 / math.sqrt(head_dim)
         HEAD_DIM_C = triton.next_power_of_2(head_dim)
         k_lmk      = lmk_indices.shape[-1]
+        # The kernel loads tl.arange(0, HEAD_DIM_C) and tl.arange(0, k_lmk) with no mask on
+        # these axes, so both must be powers of two (the paper models use 64/128 and k = 32).
+        if head_dim != HEAD_DIM_C or k_lmk < 1 or (k_lmk & (k_lmk - 1)) != 0:
+            raise ValueError(
+                f"the Triton DSALT kernel needs head_dim and k_lmk to be powers of two, "
+                f"got head_dim={head_dim}, k_lmk={k_lmk}"
+            )
 
         in_dtype = q.dtype if q.dtype in (torch.float16, torch.bfloat16) else torch.float16
         q_c   = q.contiguous().to(in_dtype)

@@ -11,8 +11,9 @@ delta = ppl(replaced) - ppl(true). A model that reads the distant context should
 get worse when it is replaced (delta > 0).
 
 Expected readings:
-  * SWA: beyond its receptive radius (window x n_layers) the replaced tokens cannot
-    reach the scored tokens, so delta is 0 by construction.
+  * SWA: it never attends to the replaced tokens directly; stacked windows could carry
+    part of them to the scored tokens (window x n_layers can exceed the kept 4096 tokens),
+    so delta near 0 shows that the model does not use them.
   * DSALT: delta > 0 shows that predictions depend on the distant context.
   * Dense: sees everything, but its long-context degradation enters delta too.
 

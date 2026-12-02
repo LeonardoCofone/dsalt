@@ -16,7 +16,7 @@ evaluation scripts, and the JSON results behind the numbers and figures of the p
 sequence and head: the score is standardized over the whole sequence and the top-k is
 taken over all positions. A query never attends to a later token, but which earlier
 tokens are available as landmarks depends on later tokens, so this selection is not
-causal in the strict sense. `results/causal_landmark_check.py` evaluates the trained
+causal in the strict sense. With packed sequences (several sequences in one call, separated by `cu_seqlens`) the standardization statistics are those of the whole packed batch, so the landmarks of one sequence also depend on the others; the paper trained this way and evaluated one sequence at a time. `results/causal_landmark_check.py` evaluates the trained
 48-layer models with a block-causal selection, in which the landmarks of each block of
 512 queries come only from earlier positions. The two selections differ by at most
 2.3% in perplexity (at 131,072 tokens), and the paper reports the block-causal numbers
